@@ -14,7 +14,7 @@ module Quickpack
           tws = generate_twowaysql(sql, binds, option)
           sql = pseudo_bind(tws.sql, tws.bound_variables)
         end
-        ActiveRecord::Base.connection.exec_update(sql, 'INSERT', nil)
+        ActiveRecord::Base.connection.exec_update(sql, 'INSERT')
       end
 
       def select(sql_path, sql_key, binds = nil, option = 1)
@@ -23,7 +23,7 @@ module Quickpack
           tws = generate_twowaysql(sql, binds, option)
           sql = pseudo_bind(tws.sql, tws.bound_variables)
         end
-        ActiveRecord::Base.connection.exec_query(sql, 'SELECT', nil).to_a
+        ActiveRecord::Base.connection.exec_query(sql, 'SELECT').to_a
       end
 
       def update(sql_path, sql_key, binds = nil, option = 1)
@@ -32,7 +32,7 @@ module Quickpack
           tws = generate_twowaysql(sql, binds, option)
           sql = pseudo_bind(tws.sql, tws.bound_variables)
         end
-        ActiveRecord::Base.connection.exec_update(sql, 'UPDATE', nil)
+        ActiveRecord::Base.connection.exec_update(sql, 'UPDATE')
       end
 
       def delete(sql_path, sql_key, binds = nil, option = 1)
@@ -41,7 +41,7 @@ module Quickpack
           tws = generate_twowaysql(sql, binds, option)
           sql = pseudo_bind(tws.sql, tws.bound_variables)
         end
-        ActiveRecord::Base.connection.exec_delete(sql, 'DELETE', nil)
+        ActiveRecord::Base.connection.exec_delete(sql, 'DELETE')
       end
 
 

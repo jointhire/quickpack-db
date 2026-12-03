@@ -6,10 +6,10 @@ module Quickpack
 
       extend General
 
-      unless ActiveRecord::Base.connection_config[:twoway_conv_class].nil? ||
-             ActiveRecord::Base.connection_config[:twoway_conv_load].nil?
-        require ActiveRecord::Base.connection_config[:twoway_conv_load]
-        extend Object.const_get(ActiveRecord::Base.connection_config[:twoway_conv_class])
+      config = connection_settings
+      if config[:twoway_conv_load] && config[:twoway_conv_class]
+        require config[:twoway_conv_load]
+        extend Object.const_get(config[:twoway_conv_class])
       end
 
 

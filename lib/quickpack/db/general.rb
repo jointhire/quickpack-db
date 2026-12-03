@@ -104,16 +104,23 @@ module Quickpack
       end
 
       def paginate_model_init
-        if $quickpack_db_generate_called_model.nil?
-          unless ActiveRecord::Base.connection_config[:pagenate_ar_load].nil? ||
-                 ActiveRecord::Base.connection_config[:pagenate_ar_class].nil?
-            require ActiveRecord::Base.connection_config[:pagenate_ar_load]
-            $quickpack_db_generate_called_model = ActiveRecord::Base.connection_config[:pagenate_ar_class].constantize
-#          else
-#            $quickpack_db_generate_called_model = Quickpack::Db::SchemaMigrations
-          end
+        return unless $quickpack_db_generate_called_model.nil?
+
+        config = connection_settings
+        if config[:pagenate_ar_load] && config[:pagenate_ar_class]
+          require config[:pagenate_ar_load]
+          $quickpack_db_generate_called_model = config[:pagenate_ar_class].constantize
         end
       end
+
+      def connection_settings
+        if ActiveRecord::Base.respond_to?(:connection_db_config)
+          ActiveRecord::Base.connection_db_config.configuration_hash
+        else
+          ActiveRecord::Base.connection_config
+        end
+      end
+      private :connection_settings
 
       # load SQL from yaml-file
       def sql_load(sql_path, sql_key)
@@ -144,11 +151,12 @@ module Quickpack
       end
 
       def conv_binds(binds)
-        binds_conv = []
-        for i in binds do
-          binds_conv.push [nil, i]
+        if ActiveRecord::Base.respond_to?(:connection_db_config)
+          type = ActiveRecord::Type::Value.new
+          binds.map { |value| ActiveRecord::Relation::QueryAttribute.new(nil, value, type) }
+        else
+          binds.map { |value| [nil, value] }
         end
-        return binds_conv
       end
 
     end
